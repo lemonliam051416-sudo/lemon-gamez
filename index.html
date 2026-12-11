@@ -2,328 +2,353 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lemon-Gamez 🍋</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #100d18;
-  color: white;
-}
-header {
-  background: #1c1429;
-  padding: 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-  border-bottom: 3px solid #a855f7;
-}
-.logo { font-size: 27px; font-weight: bold; color: #ffe34d; }
-.logo span { color: #c084fc; }
-header a { color: #ffe34d; text-decoration: none; }
-.hero {
-  text-align: center;
-  padding: 55px 15px;
-  background: linear-gradient(135deg,#27143e,#100d18);
-}
-.hero h1 { font-size: 42px; color: #ffe34d; }
-.hero p { color: #d8c6ef; }
-.search {
-  width: min(90%,450px);
-  padding: 15px;
-  border: 2px solid #a855f7;
-  border-radius: 12px;
-  background: #21172e;
-  color: white;
-  font-size: 16px;
-}
-.categories {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 20px;
-}
-.categories button, .play {
-  background: #9333ea;
-  color: white;
-  border: 0;
-  padding: 11px 17px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: bold;
-}
-.categories button:hover, .play:hover {
-  background: #ffe34d;
-  color: #171020;
-}
-h2 { color: #ffe34d; margin-left: 22px; }
-.games {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
-  gap: 17px;
-  padding: 20px;
-}
-.game {
-  background: #21172e;
-  border: 1px solid #663399;
-  border-radius: 15px;
-  padding: 20px 10px;
-  text-align: center;
-  transition: .2s;
-}
-.game:hover { transform: translateY(-5px); border-color: #ffe34d; }
-.game .emoji { font-size: 42px; }
-.game h3 { color: #d8b4fe; }
-footer { text-align:center; padding:30px; color:#bda9d4; }
-#modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#000e;
-  z-index:5;
-  justify-content:center;
-  align-items:center;
-  padding:15px;
-}
-.panel {
-  background:#21172e;
-  border:2px solid #a855f7;
-  border-radius:18px;
-  padding:25px;
-  text-align:center;
-  width:min(100%,430px);
-}
-.panel h2 { margin:0 0 15px; }
-.panel button {
-  background:#ffe34d;
-  color:#171020;
-  border:0;
-  padding:12px 18px;
-  border-radius:9px;
-  font-weight:bold;
-  cursor:pointer;
-  margin:5px;
-}
-#gameArea { margin:20px 0; font-size:20px; }
-#gameArea input {
-  padding:10px;
-  border-radius:8px;
-  width:100px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#100b19;color:white;font-family:Arial,sans-serif}
+header{background:#1b1129;border-bottom:3px solid #a855f7;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:900;color:#ffe34d}
+.logo span{color:#c084fc}
+header a{color:#ffe34d;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:48px 15px;background:radial-gradient(circle at top,#48236a,#100b19 70%)}
+.hero h1{font-size:clamp(30px,6vw,55px);color:#ffe34d;margin:5px}
+.hero p{color:#dfc8f8}
+.search{width:min(90%,430px);padding:14px;border:2px solid #a855f7;border-radius:12px;background:#21172e;color:white;font-size:16px}
+main{max-width:1100px;margin:auto;padding:20px}
+h2{color:#ffe34d}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:17px}
+.card{background:#21172e;border:1px solid #7140a0;border-radius:16px;padding:15px;text-align:center;transition:.2s}
+.card:hover{transform:translateY(-5px);border-color:#ffe34d}
+.card .emoji{font-size:55px}
+.card h3{color:#e2c3ff;margin:8px}
+.card p{color:#c9b7da;font-size:14px;min-height:35px}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;background:#9333ea;color:white}
+button:hover{background:#ffe34d;color:#1b1129}
+.play{background:#ffe34d;color:#1b1129;width:100%}
+#gameScreen{display:none;position:fixed;inset:0;z-index:10;background:#100b19;overflow:auto;padding:15px}
+.gameTop{max-width:900px;margin:5px auto 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gameTop h2{margin:0}
+.stage{max-width:900px;margin:auto;background:#171021;border:2px solid #9333ea;border-radius:15px;padding:10px}
+canvas{display:block;width:100%;height:auto;background:#100b19;border-radius:8px;touch-action:none}
+.instructions{text-align:center;color:#d8c4ed;font-size:14px;line-height:1.7}
+#message{text-align:center;color:#ffe34d;font-weight:bold;min-height:24px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px}
+footer{text-align:center;color:#bda9d4;padding:30px}
+@media(max-width:500px){.hero{padding:30px 10px}.gameTop h2{font-size:18px}}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">🍋 Lemon-<span>Gamez</span></div>
-  <a href="#games">PLAY GAMES</a>
+ <div class="logo">🍋 Lemon-<span>Gamez</span></div>
+ <a href="#games">PLAY GAMES</a>
 </header>
 
 <section class="hero">
-  <h1>WELCOME TO LEMON-GAMEZ!</h1>
-  <p>Your fun starts here. Pick a game and play!</p>
-  <input class="search" id="search" placeholder="🔎 Search games..." oninput="filterGames()">
+ <h1>LEMON-GAMEZ 🍋</h1>
+ <p>Five games. Endless fun. Choose your challenge!</p>
+ <input class="search" id="search" placeholder="🔎 Search games..." oninput="searchGames()">
 </section>
 
-<div class="categories">
-  <button onclick="filterCategory('All')">All Games</button>
-  <button onclick="filterCategory('Arcade')">Arcade</button>
-  <button onclick="filterCategory('Puzzle')">Puzzle</button>
-  <button onclick="filterCategory('Sports')">Sports</button>
-  <button onclick="filterCategory('Racing')">Racing</button>
-</div>
-
-<h2 id="games">🎮 All Games</h2>
-<div class="games" id="gameList"></div>
-
-<footer>🍋 Lemon-Gamez | Made for fun 💜</footer>
-
-<div id="modal">
-  <div class="panel">
-    <h2 id="gameTitle">Game</h2>
-    <div id="gameArea"></div>
-    <button onclick="closeGame()">Close Game</button>
+<main>
+ <h2>🔥 ARCADE GAMES</h2>
+ <div class="games" id="games">
+  <div class="card" data-name="lemon runner">
+   <div class="emoji">🍋</div><h3>Lemon Runner</h3>
+   <p>Jump over obstacles and beat your record!</p>
+   <button class="play" onclick="startGame('runner')">PLAY NOW</button>
   </div>
+  <div class="card" data-name="space shooter">
+   <div class="emoji">🚀</div><h3>Space Shooter</h3>
+   <p>Blast enemies and defend your spaceship.</p>
+   <button class="play" onclick="startGame('shooter')">PLAY NOW</button>
+  </div>
+  <div class="card" data-name="pixel platformer">
+   <div class="emoji">🕹️</div><h3>Pixel Platformer</h3>
+   <p>Jump over gaps and collect golden coins.</p>
+   <button class="play" onclick="startGame('platformer')">PLAY NOW</button>
+  </div>
+  <div class="card" data-name="survival arena">
+   <div class="emoji">👾</div><h3>Survival Arena</h3>
+   <p>Dodge monsters for as long as you can.</p>
+   <button class="play" onclick="startGame('survival')">PLAY NOW</button>
+  </div>
+  <div class="card" data-name="nitro racing">
+   <div class="emoji">🏎️</div><h3>Nitro Racing</h3>
+   <p>Dodge traffic and become the road champion.</p>
+   <button class="play" onclick="startGame('racing')">PLAY NOW</button>
+  </div>
+ </div>
+</main>
+
+<footer>🍋 Lemon-Gamez · Made for fun 💜</footer>
+
+<div id="gameScreen">
+ <div class="gameTop">
+  <h2 id="gameTitle">Game</h2>
+  <button onclick="closeGame()">✕ EXIT</button>
+ </div>
+ <div class="stage">
+  <canvas id="canvas" width="800" height="450"></canvas>
+  <div id="message">Ready?</div>
+  <div class="controls">
+   <button onclick="restartGame()">↻ RESTART</button>
+   <button onclick="pauseGame()">Ⅱ PAUSE</button>
+  </div>
+  <div class="instructions" id="instructions"></div>
+ </div>
 </div>
 
 <script>
-const games = [
- ["🍋","Lemon Clicker","Arcade","tap"],
- ["🔢","Number Guess","Puzzle","guess"],
- ["⚡","Reaction Test","Arcade","reaction"],
- ["✊","Rock Paper Scissors","Sports","rps"],
- ["🧠","Math Challenge","Puzzle","math"],
- ["🎯","Target Practice","Arcade","tap"],
- ["🎲","Lucky Number","Puzzle","guess"],
- ["🏁","Speed Click","Racing","tap"],
- ["🎨","Color Challenge","Puzzle","color"],
- ["🪙","Coin Flip","Arcade","coin"],
- ["⭐","Star Clicker","Arcade","tap"],
- ["🔤","Word Challenge","Puzzle","word"],
- ["🏀","Basketball Quiz","Sports","math"],
- ["🚀","Space Clicker","Arcade","tap"],
- ["🍀","Lucky Lemon","Puzzle","coin"]
-];
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const W=800,H=450;
+let game="",running=false,paused=false,over=false,score=0,frame=0;
+let player={},objects=[],keys={},lastTime=0,spawn=0,world=0;
+let best={runner:0,shooter:0,platformer:0,survival:0,racing:0};
 
-const list = document.getElementById("gameList");
+const titles={
+ runner:"🍋 Lemon Runner",
+ shooter:"🚀 Space Shooter",
+ platformer:"🕹️ Pixel Platformer",
+ survival:"👾 Survival Arena",
+ racing:"🏎️ Nitro Racing"
+};
+const help={
+ runner:"SPACE / UP ARROW / CLICK to jump.",
+ shooter:"ARROW KEYS or WASD to move. SPACE or CLICK to shoot.",
+ platformer:"LEFT / RIGHT to move. SPACE or UP to jump.",
+ survival:"ARROW KEYS or WASD to dodge enemies.",
+ racing:"LEFT / RIGHT or A / D to change lanes."
+};
 
-function showGames(items) {
- list.innerHTML = "";
- items.forEach(g => {
-  const card = document.createElement("div");
-  card.className = "game";
-  card.dataset.name = g[1].toLowerCase();
-  card.innerHTML = `
-   <div class="emoji">${g[0]}</div>
-   <h3>${g[1]}</h3>
-   <p>${g[2]}</p>
-   <button class="play">PLAY NOW</button>`;
-  card.querySelector("button").onclick = () => startGame(g);
-  list.appendChild(card);
+function startGame(type){
+ game=type;
+ document.getElementById("gameTitle").textContent=titles[type];
+ document.getElementById("instructions").textContent=help[type];
+ document.getElementById("gameScreen").style.display="block";
+ restartGame();
+}
+function closeGame(){
+ running=false;
+ document.getElementById("gameScreen").style.display="none";
+}
+function restartGame(){
+ score=0;frame=0;spawn=0;world=0;objects=[];
+ over=false;paused=false;running=true;
+ player={x:100,y:350,vx:0,vy:0,w:36,h:38,ground:true,lane:1};
+ lastTime=performance.now();
+ document.getElementById("message").textContent="GO! GOOD LUCK!";
+ requestAnimationFrame(loop);
+}
+function pauseGame(){
+ if(over)return;
+ paused=!paused;
+ document.getElementById("message").textContent=paused?"PAUSED":"KEEP PLAYING!";
+ if(!paused){lastTime=performance.now();requestAnimationFrame(loop);}
+}
+function endGame(){
+ over=true;running=false;
+ best[game]=Math.max(best[game],Math.floor(score));
+ document.getElementById("message").textContent=
+ "GAME OVER! Score: "+Math.floor(score)+" · Best: "+best[game]+" · Press RESTART to play again.";
+}
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function text(t,x,y,size=25,color="#ffe34d"){
+ ctx.fillStyle=color;ctx.font="bold "+size+"px Arial";ctx.fillText(t,x,y);
+}
+function background(){
+ rect(0,0,W,H,"#171021");
+ for(let i=0;i<35;i++){
+  let x=(i*97+frame*.35)%W,y=(i*61)%H;
+  rect(x,y,3,3,"#5c3977");
+ }
+}
+function hud(){
+ text("SCORE: "+Math.floor(score),20,35,20);
+ text("BEST: "+best[game],650,35,20,"#c084fc");
+}
+function hit(a,b){
+ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+}
+function keyDown(e){
+ keys[e.key.toLowerCase()]=true;
+ if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(e.key.toLowerCase()))e.preventDefault();
+ if(e.key===" " && game==="runner" && player.ground && running){player.vy=-14;player.ground=false;}
+ if(e.key===" " && game==="platformer" && player.ground && running){player.vy=-14;player.ground=false;}
+ if(e.key===" " && game==="shooter" && running)shoot();
+}
+function keyUp(e){keys[e.key.toLowerCase()]=false;}
+window.addEventListener("keydown",keyDown);
+window.addEventListener("keyup",keyUp);
+canvas.addEventListener("pointerdown",()=>{
+ if(game==="runner"&&player.ground&&running){player.vy=-14;player.ground=false;}
+ if(game==="platformer"&&player.ground&&running){player.vy=-14;player.ground=false;}
+ if(game==="shooter"&&running)shoot();
+});
+
+function loop(now){
+ if(!running||paused)return;
+ let dt=Math.min((now-lastTime)/16.67,2);
+ lastTime=now;frame+=dt;
+ update(dt);draw();
+ if(running)requestAnimationFrame(loop);
+}
+
+function update(dt){
+ if(game==="runner")updateRunner(dt);
+ if(game==="shooter")updateShooter(dt);
+ if(game==="platformer")updatePlatformer(dt);
+ if(game==="survival")updateSurvival(dt);
+ if(game==="racing")updateRacing(dt);
+}
+
+function updateRunner(dt){
+ score+=.12*dt;
+ player.vy+=.7*dt;player.y+=player.vy*dt;
+ if(player.y>=350){player.y=350;player.vy=0;player.ground=true;}
+ spawn+=dt;
+ if(spawn>65){spawn=0;objects.push({x:830,y:355,w:25+Math.random()*20,h:35+Math.random()*20});}
+ objects.forEach(o=>o.x-=6*dt);
+ objects=objects.filter(o=>o.x>-50);
+ if(objects.some(o=>hit(player,o)))endGame();
+}
+function drawRunner(){
+ background();rect(0,395,W,55,"#42245d");
+ for(let x=0;x<W;x+=45)rect(x-(frame*5)%45,415,22,4,"#ffe34d");
+ objects.forEach(o=>rect(o.x,o.y,o.w,o.h,"#c084fc"));
+ text("🍋",player.x,player.y+30,36);
+}
+
+let shots=[];
+function shoot(){if(shots.length<8)shots.push({x:player.x+35,y:player.y+12,w:15,h:5});}
+function updateShooter(dt){
+ if(keys.arrowleft||keys.a)player.x-=6*dt;
+ if(keys.arrowright||keys.d)player.x+=6*dt;
+ if(keys.arrowup||keys.w)player.y-=6*dt;
+ if(keys.arrowdown||keys.s)player.y+=6*dt;
+ player.x=Math.max(10,Math.min(750,player.x));
+ player.y=Math.max(55,Math.min(400,player.y));
+ shots.forEach(s=>s.x+=10*dt);
+ shots=shots.filter(s=>s.x<W);
+ spawn+=dt;
+ if(spawn>45){spawn=0;objects.push({x:830,y:65+Math.random()*340,w:32,h:32,speed:3+Math.random()*2});}
+ objects.forEach(o=>o.x-=o.speed*dt);
+ for(let o of objects){
+  for(let s of shots){if(!o.dead&&hit(o,s)){o.dead=true;s.dead=true;score+=10;}}
+  if(!o.dead&&hit(o,player))endGame();
+ }
+ objects=objects.filter(o=>o.x>-50&&!o.dead);
+ shots=shots.filter(s=>!s.dead);
+ score+=.02*dt;
+}
+function drawShooter(){
+ background();text("🚀",player.x,player.y+30,34);
+ shots.forEach(s=>rect(s.x,s.y,s.w,s.h,"#ffe34d"));
+ objects.forEach(o=>text("👾",o.x,o.y+28,32));
+}
+
+let platforms=[],coins=[];
+function updatePlatformer(dt){
+ world+=4*dt;
+ if(keys.arrowleft||keys.a)player.x-=5*dt;
+ if(keys.arrowright||keys.d)player.x+=5*dt;
+ player.x=Math.max(0,Math.min(760,player.x));
+ let oldY=player.y;
+ player.vy+=.65*dt;player.y+=player.vy*dt;
+ player.ground=false;
+ platforms.forEach(p=>{
+  if(player.vy>=0&&oldY+player.h<=p.y&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){
+   player.y=p.y-player.h;player.vy=0;player.ground=true;
+  }
+ });
+ coins.forEach(c=>{if(!c.got&&hit(player,{x:c.x,y:c.y,w:20,h:20})){c.got=true;score+=10;}});
+ if(player.y>H)endGame();
+ score+=.025*dt;
+}
+function drawPlatformer(){
+ background();
+ platforms.forEach(p=>rect(p.x,p.y,p.w,p.h,"#9333ea"));
+ coins.forEach(c=>{if(!c.got)text("🪙",c.x,c.y+22,22);});
+ text("🍋",player.x,player.y+30,34);
+}
+function makePlatformer(){
+ platforms=[{x:0,y:405,w:800,h:45},{x:160,y:330,w:140,h:15},{x:360,y:265,w:130,h:15},{x:570,y:195,w:130,h:15},{x:330,y:115,w:130,h:15}];
+ coins=[{x:205,y:295},{x:400,y:230},{x:610,y:160},{x:375,y:80}];
+}
+
+function updateSurvival(dt){
+ let speed=5*dt;
+ if(keys.arrowleft||keys.a)player.x-=speed;
+ if(keys.arrowright||keys.d)player.x+=speed;
+ if(keys.arrowup||keys.w)player.y-=speed;
+ if(keys.arrowdown||keys.s)player.y+=speed;
+ player.x=Math.max(0,Math.min(760,player.x));
+ player.y=Math.max(45,Math.min(410,player.y));
+ spawn+=dt;
+ if(spawn>48){spawn=0;
+  let side=Math.floor(Math.random()*4);
+  objects.push({x:side===0?0:side===1?780:Math.random()*780,y:side===2?0:side===3?430:Math.random()*430,w:27,h:27});
+ }
+ objects.forEach(o=>{
+  let dx=player.x-o.x,dy=player.y-o.y,d=Math.max(1,Math.hypot(dx,dy));
+  o.x+=dx/d*1.7*dt;o.y+=dy/d*1.7*dt;
+  if(hit(player,o))endGame();
+ });
+ score+=.08*dt;
+}
+function drawSurvival(){
+ background();
+ objects.forEach(o=>text("👾",o.x,o.y+25,28));
+ text("🍋",player.x,player.y+30,34);
+}
+
+function updateRacing(dt){
+ if(keys.arrowleft||keys.a)player.lane=Math.max(0,player.lane-.09*dt);
+ if(keys.arrowright||keys.d)player.lane=Math.min(2,player.lane+.09*dt);
+ player.x=160+player.lane*240;
+ spawn+=dt;
+ if(spawn>40){spawn=0;objects.push({x:160+Math.floor(Math.random()*3)*240,y:-55,w:65,h:85});}
+ objects.forEach(o=>o.y+=6*dt);
+ objects=objects.filter(o=>o.y<H+50);
+ if(objects.some(o=>hit({x:player.x,y:345,w:50,h:70},o)))endGame();
+ score+=.12*dt;
+}
+function drawRacing(){
+ background();rect(120,0,560,H,"#30263a");
+ rect(128,0,8,H,"#ffe34d");rect(664,0,8,H,"#ffe34d");
+ for(let y=0;y<H;y+=80){
+  let yy=(y+frame*6)%H;
+  rect(305,yy,8,40,"#c084fc");rect(490,yy,8,40,"#c084fc");
+ }
+ objects.forEach(o=>{rect(o.x,o.y,o.w,o.h,"#9333ea");text("🚗",o.x+5,o.y+55,38);});
+ text("🏎️",player.x,405,45);
+}
+
+function draw(){
+ if(game==="runner")drawRunner();
+ if(game==="shooter")drawShooter();
+ if(game==="platformer")drawPlatformer();
+ if(game==="survival")drawSurvival();
+ if(game==="racing")drawRacing();
+ hud();
+}
+function searchGames(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".card").forEach(c=>{
+  c.style.display=c.dataset.name.includes(q)?"block":"none";
  });
 }
-showGames(games);
-
-function filterGames() {
- const q = document.getElementById("search").value.toLowerCase();
- showGames(games.filter(g => g[1].toLowerCase().includes(q)));
-}
-function filterCategory(cat) {
- document.getElementById("search").value = "";
- showGames(games.filter(g => cat === "All" || g[2] === cat));
-}
-
-const modal = document.getElementById("modal");
-const area = document.getElementById("gameArea");
-let secret = 0, score = 0, timer = null;
-
-function startGame(g) {
- clearTimeout(timer);
- modal.style.display = "flex";
- document.getElementById("gameTitle").textContent = g[0]+" "+g[1];
- score = 0;
- if(g[3] === "tap") tapGame();
- if(g[3] === "guess") guessGame();
- if(g[3] === "reaction") reactionGame();
- if(g[3] === "rps") rpsGame();
- if(g[3] === "math") mathGame();
- if(g[3] === "color") colorGame();
- if(g[3] === "coin") coinGame();
- if(g[3] === "word") wordGame();
-}
-
-function tapGame() {
- score = 0;
- area.innerHTML = `<p>Click the lemon 10 times!</p>
- <button id="tap">🍋 CLICK ME!</button>
- <p id="score">Score: 0 / 10</p>`;
- document.getElementById("tap").onclick = () => {
-  score++;
-  document.getElementById("score").textContent = "Score: "+score+" / 10";
-  if(score >= 10) area.innerHTML = "🎉 YOU WIN! Great job!";
- };
-}
-
-function guessGame() {
- secret = Math.floor(Math.random()*20)+1;
- area.innerHTML = `<p>Guess a number from 1 to 20!</p>
- <input id="guess" type="number" min="1" max="20">
- <button onclick="checkGuess()">GUESS</button><p id="hint"></p>`;
-}
-function checkGuess() {
- const n = Number(document.getElementById("guess").value);
- document.getElementById("hint").textContent =
- n === secret ? "🎉 YOU GOT IT!" : n < secret ? "Too low! Try again." : "Too high! Try again.";
-}
-
-function reactionGame() {
- area.innerHTML = `<p>Wait until the button turns green, then click!</p>
- <button id="react" disabled>WAIT...</button><p id="result"></p>`;
- const btn = document.getElementById("react");
- timer = setTimeout(() => {
-  btn.disabled = false;
-  btn.textContent = "CLICK NOW!";
-  btn.style.background = "#4ade80";
-  const start = Date.now();
-  btn.onclick = () => {
-   document.getElementById("result").textContent =
-    "⚡ Your reaction time: "+(Date.now()-start)+" ms!";
-   btn.disabled = true;
-  };
- }, 1500 + Math.random()*3000);
-}
-
-function rpsGame() {
- area.innerHTML = `<p>Choose your move!</p>
- ${["Rock","Paper","Scissors"].map(x=>`<button onclick="playRPS('${x}')">${x}</button>`).join("")}
- <p id="rpsResult"></p>`;
-}
-function playRPS(x) {
- const choices = ["Rock","Paper","Scissors"];
- const bot = choices[Math.floor(Math.random()*3)];
- const win = x===bot ? "Tie!" :
- (x==="Rock"&&bot==="Scissors" || x==="Paper"&&bot==="Rock" || x==="Scissors"&&bot==="Paper") ? "You win! 🎉" : "Computer wins!";
- document.getElementById("rpsResult").textContent = `You: ${x} | Computer: ${bot} — ${win}`;
-}
-
-function mathGame() {
- const a = Math.floor(Math.random()*20)+1;
- const b = Math.floor(Math.random()*20)+1;
- secret = a+b;
- area.innerHTML = `<p>What is ${a} + ${b}?</p>
- <input id="answer" type="number">
- <button onclick="checkMath()">CHECK</button><p id="mathResult"></p>`;
-}
-function checkMath() {
- document.getElementById("mathResult").textContent =
- Number(document.getElementById("answer").value)===secret ? "🎉 CORRECT!" : "Try again!";
-}
-
-function colorGame() {
- const colors = ["Purple","Yellow","Black"];
- const chosen = colors[Math.floor(Math.random()*3)];
- area.innerHTML = `<p>Pick the color: <strong>${chosen}</strong></p>
- ${colors.map(c=>`<button onclick="colorCheck('${c}','${chosen}')">${c}</button>`).join("")}
- <p id="colorResult"></p>`;
-}
-function colorCheck(a,b) {
- document.getElementById("colorResult").textContent = a===b ? "🎉 Correct!" : "Try again!";
-}
-
-function coinGame() {
- const result = Math.random()<.5 ? "Heads" : "Tails";
- area.innerHTML = `<p>Guess the coin flip!</p>
- <button onclick="coinCheck('Heads','${result}')">Heads</button>
- <button onclick="coinCheck('Tails','${result}')">Tails</button>
- <p id="coinResult"></p>`;
-}
-function coinCheck(a,b) {
- document.getElementById("coinResult").textContent = a===b ? "🍀 YOU WIN!" : "Not this time! It was "+b;
-}
-
-function wordGame() {
- const words = ["LEMON","ARCADE","GAMING","PURPLE","CHROMEBOOK"];
- const word = words[Math.floor(Math.random()*words.length)];
- secret = word;
- const mixed = word.split("").sort(()=>Math.random()-.5).join("");
- area.innerHTML = `<p>Unscramble this word: <strong>${mixed}</strong></p>
- <input id="word" placeholder="Your answer">
- <button onclick="wordCheck()">CHECK</button><p id="wordResult"></p>`;
-}
-function wordCheck() {
- document.getElementById("wordResult").textContent =
- document.getElementById("word").value.trim().toUpperCase()===secret ? "🎉 CORRECT!" : "Try again!";
-}
-
-function closeGame() {
- clearTimeout(timer);
- modal.style.display = "none";
-}
+const originalStart=startGame;
+startGame=function(type){
+ shots=[];
+ if(type==="platformer")makePlatformer();
+ originalStart(type);
+};
 </script>
 </body>
 </html>
+Step 3 — Save and publish the upgrade
+Scroll to the bottom of the GitHub editor.
