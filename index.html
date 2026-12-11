@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lemon-Gamez 🍋</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #100d18;
+  color: white;
+}
+header {
+  background: #1c1429;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-bottom: 3px solid #a855f7;
+}
+.logo { font-size: 27px; font-weight: bold; color: #ffe34d; }
+.logo span { color: #c084fc; }
+header a { color: #ffe34d; text-decoration: none; }
+.hero {
+  text-align: center;
+  padding: 55px 15px;
+  background: linear-gradient(135deg,#27143e,#100d18);
+}
+.hero h1 { font-size: 42px; color: #ffe34d; }
+.hero p { color: #d8c6ef; }
+.search {
+  width: min(90%,450px);
+  padding: 15px;
+  border: 2px solid #a855f7;
+  border-radius: 12px;
+  background: #21172e;
+  color: white;
+  font-size: 16px;
+}
+.categories {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 20px;
+}
+.categories button, .play {
+  background: #9333ea;
+  color: white;
+  border: 0;
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.categories button:hover, .play:hover {
+  background: #ffe34d;
+  color: #171020;
+}
+h2 { color: #ffe34d; margin-left: 22px; }
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+  gap: 17px;
+  padding: 20px;
+}
+.game {
+  background: #21172e;
+  border: 1px solid #663399;
+  border-radius: 15px;
+  padding: 20px 10px;
+  text-align: center;
+  transition: .2s;
+}
+.game:hover { transform: translateY(-5px); border-color: #ffe34d; }
+.game .emoji { font-size: 42px; }
+.game h3 { color: #d8b4fe; }
+footer { text-align:center; padding:30px; color:#bda9d4; }
+#modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000e;
+  z-index:5;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+.panel {
+  background:#21172e;
+  border:2px solid #a855f7;
+  border-radius:18px;
+  padding:25px;
+  text-align:center;
+  width:min(100%,430px);
+}
+.panel h2 { margin:0 0 15px; }
+.panel button {
+  background:#ffe34d;
+  color:#171020;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
+}
+#gameArea { margin:20px 0; font-size:20px; }
+#gameArea input {
+  padding:10px;
+  border-radius:8px;
+  width:100px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍋 Lemon-<span>Gamez</span></div>
+  <a href="#games">PLAY GAMES</a>
+</header>
+
+<section class="hero">
+  <h1>WELCOME TO LEMON-GAMEZ!</h1>
+  <p>Your fun starts here. Pick a game and play!</p>
+  <input class="search" id="search" placeholder="🔎 Search games..." oninput="filterGames()">
+</section>
+
+<div class="categories">
+  <button onclick="filterCategory('All')">All Games</button>
+  <button onclick="filterCategory('Arcade')">Arcade</button>
+  <button onclick="filterCategory('Puzzle')">Puzzle</button>
+  <button onclick="filterCategory('Sports')">Sports</button>
+  <button onclick="filterCategory('Racing')">Racing</button>
+</div>
+
+<h2 id="games">🎮 All Games</h2>
+<div class="games" id="gameList"></div>
+
+<footer>🍋 Lemon-Gamez | Made for fun 💜</footer>
+
+<div id="modal">
+  <div class="panel">
+    <h2 id="gameTitle">Game</h2>
+    <div id="gameArea"></div>
+    <button onclick="closeGame()">Close Game</button>
+  </div>
+</div>
+
+<script>
+const games = [
+ ["🍋","Lemon Clicker","Arcade","tap"],
+ ["🔢","Number Guess","Puzzle","guess"],
+ ["⚡","Reaction Test","Arcade","reaction"],
+ ["✊","Rock Paper Scissors","Sports","rps"],
+ ["🧠","Math Challenge","Puzzle","math"],
+ ["🎯","Target Practice","Arcade","tap"],
+ ["🎲","Lucky Number","Puzzle","guess"],
+ ["🏁","Speed Click","Racing","tap"],
+ ["🎨","Color Challenge","Puzzle","color"],
+ ["🪙","Coin Flip","Arcade","coin"],
+ ["⭐","Star Clicker","Arcade","tap"],
+ ["🔤","Word Challenge","Puzzle","word"],
+ ["🏀","Basketball Quiz","Sports","math"],
+ ["🚀","Space Clicker","Arcade","tap"],
+ ["🍀","Lucky Lemon","Puzzle","coin"]
+];
+
+const list = document.getElementById("gameList");
+
+function showGames(items) {
+ list.innerHTML = "";
+ items.forEach(g => {
+  const card = document.createElement("div");
+  card.className = "game";
+  card.dataset.name = g[1].toLowerCase();
+  card.innerHTML = `
+   <div class="emoji">${g[0]}</div>
+   <h3>${g[1]}</h3>
+   <p>${g[2]}</p>
+   <button class="play">PLAY NOW</button>`;
+  card.querySelector("button").onclick = () => startGame(g);
+  list.appendChild(card);
+ });
+}
+showGames(games);
+
+function filterGames() {
+ const q = document.getElementById("search").value.toLowerCase();
+ showGames(games.filter(g => g[1].toLowerCase().includes(q)));
+}
+function filterCategory(cat) {
+ document.getElementById("search").value = "";
+ showGames(games.filter(g => cat === "All" || g[2] === cat));
+}
+
+const modal = document.getElementById("modal");
+const area = document.getElementById("gameArea");
+let secret = 0, score = 0, timer = null;
+
+function startGame(g) {
+ clearTimeout(timer);
+ modal.style.display = "flex";
+ document.getElementById("gameTitle").textContent = g[0]+" "+g[1];
+ score = 0;
+ if(g[3] === "tap") tapGame();
+ if(g[3] === "guess") guessGame();
+ if(g[3] === "reaction") reactionGame();
+ if(g[3] === "rps") rpsGame();
+ if(g[3] === "math") mathGame();
+ if(g[3] === "color") colorGame();
+ if(g[3] === "coin") coinGame();
+ if(g[3] === "word") wordGame();
+}
+
+function tapGame() {
+ score = 0;
+ area.innerHTML = `<p>Click the lemon 10 times!</p>
+ <button id="tap">🍋 CLICK ME!</button>
+ <p id="score">Score: 0 / 10</p>`;
+ document.getElementById("tap").onclick = () => {
+  score++;
+  document.getElementById("score").textContent = "Score: "+score+" / 10";
+  if(score >= 10) area.innerHTML = "🎉 YOU WIN! Great job!";
+ };
+}
+
+function guessGame() {
+ secret = Math.floor(Math.random()*20)+1;
+ area.innerHTML = `<p>Guess a number from 1 to 20!</p>
+ <input id="guess" type="number" min="1" max="20">
+ <button onclick="checkGuess()">GUESS</button><p id="hint"></p>`;
+}
+function checkGuess() {
+ const n = Number(document.getElementById("guess").value);
+ document.getElementById("hint").textContent =
+ n === secret ? "🎉 YOU GOT IT!" : n < secret ? "Too low! Try again." : "Too high! Try again.";
+}
+
+function reactionGame() {
+ area.innerHTML = `<p>Wait until the button turns green, then click!</p>
+ <button id="react" disabled>WAIT...</button><p id="result"></p>`;
+ const btn = document.getElementById("react");
+ timer = setTimeout(() => {
+  btn.disabled = false;
+  btn.textContent = "CLICK NOW!";
+  btn.style.background = "#4ade80";
+  const start = Date.now();
+  btn.onclick = () => {
+   document.getElementById("result").textContent =
+    "⚡ Your reaction time: "+(Date.now()-start)+" ms!";
+   btn.disabled = true;
+  };
+ }, 1500 + Math.random()*3000);
+}
+
+function rpsGame() {
+ area.innerHTML = `<p>Choose your move!</p>
+ ${["Rock","Paper","Scissors"].map(x=>`<button onclick="playRPS('${x}')">${x}</button>`).join("")}
+ <p id="rpsResult"></p>`;
+}
+function playRPS(x) {
+ const choices = ["Rock","Paper","Scissors"];
+ const bot = choices[Math.floor(Math.random()*3)];
+ const win = x===bot ? "Tie!" :
+ (x==="Rock"&&bot==="Scissors" || x==="Paper"&&bot==="Rock" || x==="Scissors"&&bot==="Paper") ? "You win! 🎉" : "Computer wins!";
+ document.getElementById("rpsResult").textContent = `You: ${x} | Computer: ${bot} — ${win}`;
+}
+
+function mathGame() {
+ const a = Math.floor(Math.random()*20)+1;
+ const b = Math.floor(Math.random()*20)+1;
+ secret = a+b;
+ area.innerHTML = `<p>What is ${a} + ${b}?</p>
+ <input id="answer" type="number">
+ <button onclick="checkMath()">CHECK</button><p id="mathResult"></p>`;
+}
+function checkMath() {
+ document.getElementById("mathResult").textContent =
+ Number(document.getElementById("answer").value)===secret ? "🎉 CORRECT!" : "Try again!";
+}
+
+function colorGame() {
+ const colors = ["Purple","Yellow","Black"];
+ const chosen = colors[Math.floor(Math.random()*3)];
+ area.innerHTML = `<p>Pick the color: <strong>${chosen}</strong></p>
+ ${colors.map(c=>`<button onclick="colorCheck('${c}','${chosen}')">${c}</button>`).join("")}
+ <p id="colorResult"></p>`;
+}
+function colorCheck(a,b) {
+ document.getElementById("colorResult").textContent = a===b ? "🎉 Correct!" : "Try again!";
+}
+
+function coinGame() {
+ const result = Math.random()<.5 ? "Heads" : "Tails";
+ area.innerHTML = `<p>Guess the coin flip!</p>
+ <button onclick="coinCheck('Heads','${result}')">Heads</button>
+ <button onclick="coinCheck('Tails','${result}')">Tails</button>
+ <p id="coinResult"></p>`;
+}
+function coinCheck(a,b) {
+ document.getElementById("coinResult").textContent = a===b ? "🍀 YOU WIN!" : "Not this time! It was "+b;
+}
+
+function wordGame() {
+ const words = ["LEMON","ARCADE","GAMING","PURPLE","CHROMEBOOK"];
+ const word = words[Math.floor(Math.random()*words.length)];
+ secret = word;
+ const mixed = word.split("").sort(()=>Math.random()-.5).join("");
+ area.innerHTML = `<p>Unscramble this word: <strong>${mixed}</strong></p>
+ <input id="word" placeholder="Your answer">
+ <button onclick="wordCheck()">CHECK</button><p id="wordResult"></p>`;
+}
+function wordCheck() {
+ document.getElementById("wordResult").textContent =
+ document.getElementById("word").value.trim().toUpperCase()===secret ? "🎉 CORRECT!" : "Try again!";
+}
+
+function closeGame() {
+ clearTimeout(timer);
+ modal.style.display = "none";
+}
+</script>
+</body>
+</html>
