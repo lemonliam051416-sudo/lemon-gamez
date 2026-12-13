@@ -494,8 +494,10 @@ window.renderGames = function(){
 
  const search = document.getElementById("search").value.toLowerCase();
 
- if((window.category === "All" || window.category === "Arcade") &&
-    "panda roll 2".includes(search) || search === "panda" || search === "roll 2"){
+ if(
+  (category === "All" || category === "Arcade") &&
+  ("panda roll 2".includes(search) || search === "panda" || search === "roll 2")
+){
    if(!document.getElementById("pandaCard")){
     const card=document.createElement("div");
     card.className="game";
