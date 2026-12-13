@@ -415,5 +415,420 @@ function checkMath(){
 
 renderGames();
 </script>
+  <!-- 🍋 PANDA ROLL 2 ADD-ON -->
+<style>
+#pandaCard .picture {
+  background:linear-gradient(135deg,#401675,#120d22);
+}
+#pandaOverlay {
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(5,3,12,.96);overflow-y:auto;
+  padding:20px;color:white;font-family:Arial,sans-serif;
+}
+#pandaBox {max-width:950px;margin:15px auto;text-align:center}
+#pandaBox h1 {color:#ffe600;font-size:clamp(30px,6vw,48px);margin:10px}
+#pandaCanvas {
+  width:100%;max-width:900px;background:#171020;
+  border:3px solid #9138e8;border-radius:15px;
+  display:block;margin:15px auto;touch-action:manipulation;
+}
+.pandaBtn {
+  background:#ffe600;color:#171020;border:0;
+  padding:12px 20px;border-radius:10px;
+  font-weight:900;cursor:pointer;margin:5px;font-size:15px;
+}
+.pandaBtn:hover {background:#a94cff;color:white}
+.pandaStats {
+  display:flex;justify-content:center;gap:25px;
+  flex-wrap:wrap;color:#ffe600;font-weight:bold;
+  margin:15px;
+}
+#pandaShop {
+  display:flex;justify-content:center;gap:12px;
+  flex-wrap:wrap;margin:20px auto;
+}
+.pandaSkin {
+  background:#261b36;border:2px solid #7740a6;
+  border-radius:13px;padding:15px;min-width:130px;
+}
+.pandaSkin strong {display:block;font-size:35px;margin:8px}
+#pandaMessage {color:#ffe600;font-weight:bold;min-height:25px}
+</style>
+
+<div id="pandaOverlay">
+ <div id="pandaBox">
+  <h1>🐼 PANDA ROLL 2</h1>
+  <p>ROLL FAST. DODGE EVERYTHING. COLLECT BAMBOO.</p>
+
+  <div class="pandaStats">
+   <span>🍃 Bamboo: <span id="pandaBamboo">0</span></span>
+   <span>🏆 Best: <span id="pandaBest">0</span></span>
+   <span>⭐ Score: <span id="pandaScore">0</span></span>
+  </div>
+
+  <canvas id="pandaCanvas" width="900" height="330"></canvas>
+
+  <p id="pandaMessage">Press PLAY to start your adventure!</p>
+
+  <button class="pandaBtn" id="pandaPlay">▶ PLAY</button>
+  <button class="pandaBtn" id="pandaJump">⬆ JUMP</button>
+  <button class="pandaBtn" id="pandaShopButton">🛍 SKIN SHOP</button>
+  <button class="pandaBtn" onclick="closePanda()">✖ EXIT</button>
+
+  <p style="color:#bbb">SPACE / UP ARROW / W to jump. On mobile, tap JUMP!</p>
+
+  <h2 style="color:#ffe600">🐼 PANDA SKIN SHOP</h2>
+  <p>Collect bamboo while playing to unlock new pandas!</p>
+  <div id="pandaShop"></div>
+ </div>
+</div>
+
+<script>
+(function(){
+
+// Add Panda Roll 2 to the existing game list
+const oldRender = window.renderGames;
+
+window.renderGames = function(){
+ oldRender();
+
+ const search = document.getElementById("search").value.toLowerCase();
+
+ if((window.category === "All" || window.category === "Arcade") &&
+    "panda roll 2".includes(search) || search === "panda" || search === "roll 2"){
+   if(!document.getElementById("pandaCard")){
+    const card=document.createElement("div");
+    card.className="game";
+    card.id="pandaCard";
+    card.innerHTML=`
+     <div class="picture">🐼</div>
+     <div class="game-info">
+      <h3>🐼 PANDA ROLL 2</h3>
+      <p>Roll through danger, dodge obstacles and collect bamboo!</p>
+      <button class="play">PLAY NOW ▶</button>
+     </div>`;
+    card.onclick=openPanda;
+    document.getElementById("games").appendChild(card);
+   }
+ }
+};
+
+// Game settings and saved data
+const skins=[
+ {name:"Classic Panda",emoji:"🐼",cost:0},
+ {name:"Golden Panda",emoji:"🐻",cost:30},
+ {name:"Red Panda",emoji:"🦊",cost:65},
+ {name:"Alien Panda",emoji:"👽",cost:100},
+ {name:"Ninja Panda",emoji:"🥷",cost:150},
+ {name:"Ghost Panda",emoji:"👻",cost:225},
+ {name:"King Panda",emoji:"👑",cost:350}
+];
+
+function load(key,fallback){
+ try {
+  const value=localStorage.getItem("panda2_"+key);
+  return value===null?fallback:JSON.parse(value);
+ } catch(e){return fallback;}
+}
+let bamboo=load("bamboo",0);
+let best=load("best",0);
+let unlocked=load("unlocked",[0]);
+let selected=load("selected",0);
+
+if(!Array.isArray(unlocked))unlocked=[0];
+if(!unlocked.includes(0))unlocked.push(0);
+if(!skins[selected] || !unlocked.includes(selected))selected=0;
+
+let running=false,gameOver=false,score=0;
+let pandaY=245,velocity=0;
+let obstacles=[],leaves=[];
+let frame=0,speed=5;
+let animation=0,lastTime=0;
+
+const canvas=document.getElementById("pandaCanvas");
+const ctx=canvas.getContext("2d");
+const ground=265;
+
+function save(){
+ localStorage.setItem("panda2_bamboo",JSON.stringify(bamboo));
+ localStorage.setItem("panda2_best",JSON.stringify(best));
+ localStorage.setItem("panda2_unlocked",JSON.stringify(unlocked));
+ localStorage.setItem("panda2_selected",JSON.stringify(selected));
+ updateStats();
+}
+
+function updateStats(){
+ document.getElementById("pandaBamboo").textContent=bamboo;
+ document.getElementById("pandaBest").textContent=best;
+ document.getElementById("pandaScore").textContent=Math.floor(score);
+}
+
+function openPanda(){
+ document.getElementById("pandaOverlay").style.display="block";
+ updateStats();
+ drawScene();
+}
+
+window.closePanda=function(){
+ running=false;
+ cancelAnimationFrame(animation);
+ document.getElementById("pandaOverlay").style.display="none";
+};
+
+function drawScene(){
+ ctx.clearRect(0,0,900,330);
+ ctx.fillStyle="#171020";
+ ctx.fillRect(0,0,900,330);
+
+ // Background stars
+ for(let i=0;i<35;i++){
+  ctx.fillStyle=i%2?"#ffe600":"#a34cff";
+  ctx.globalAlpha=.3;
+  ctx.fillRect((i*137)%900,(i*67)%220,3,3);
+ }
+ ctx.globalAlpha=1;
+
+ // Mountains
+ ctx.fillStyle="#392054";
+ ctx.beginPath();
+ ctx.moveTo(0,260);
+ for(let x=0;x<=900;x+=100){
+  ctx.lineTo(x,170+Math.sin(x*.02)*30);
+ }
+ ctx.lineTo(900,265);
+ ctx.fill();
+
+ // Ground
+ ctx.fillStyle="#6d35a3";
+ ctx.fillRect(0,ground,900,65);
+ ctx.fillStyle="#ffe600";
+ ctx.fillRect(0,ground,900,5);
+
+ // Ground details
+ ctx.fillStyle="#a65be8";
+ for(let x=0;x<900;x+=55){
+  ctx.fillRect(x,285,25,4);
+ }
+
+ // Obstacles
+ obstacles.forEach(o=>{
+  if(o.type==="spike"){
+   ctx.fillStyle="#ff477c";
+   ctx.beginPath();
+   ctx.moveTo(o.x,ground);
+   ctx.lineTo(o.x+20,ground-38);
+   ctx.lineTo(o.x+40,ground);
+   ctx.fill();
+  }else if(o.type==="rock"){
+   ctx.fillStyle="#a4a4b0";
+   ctx.beginPath();
+   ctx.arc(o.x+18,ground-16,19,0,Math.PI*2);
+   ctx.fill();
+  }else{
+   ctx.fillStyle="#a76b37";
+   ctx.fillRect(o.x,ground-35,35,35);
+   ctx.fillStyle="#ffe600";
+   ctx.fillRect(o.x+5,ground-30,25,4);
+  }
+ });
+
+ // Bamboo collectibles
+ leaves.forEach(l=>{
+  ctx.font="26px Arial";
+  ctx.fillText("🎋",l.x,l.y);
+ });
+
+ // Panda
+ ctx.save();
+ ctx.translate(135,pandaY);
+ ctx.rotate(running?frame*.11:0);
+ ctx.font="47px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(skins[selected].emoji,0,15);
+ ctx.restore();
+
+ // Instructions when idle
+ if(!running&&!gameOver){
+  ctx.fillStyle="#ffe600";
+  ctx.font="bold 23px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("YOUR PANDA ADVENTURE AWAITS!",450,100);
+ }
+}
+
+function startGame(){
+ cancelAnimationFrame(animation);
+ running=true;
+ gameOver=false;
+ score=0;
+ frame=0;
+ speed=5;
+ pandaY=ground-20;
+ velocity=0;
+ obstacles=[];
+ leaves=[];
+ lastTime=0;
+ document.getElementById("pandaMessage").textContent="GO GO GO! 🐼";
+ document.getElementById("pandaPlay").textContent="↻ RESTART";
+ updateStats();
+ animation=requestAnimationFrame(loop);
+}
+
+function jump(){
+ if(running && pandaY>=ground-20){
+  velocity=-13;
+ }
+}
+
+function loop(timestamp){
+ if(!running)return;
+
+ const delta=lastTime?Math.min((timestamp-lastTime)/16.67,2):1;
+ lastTime=timestamp;
+ frame+=delta;
+
+ speed=5+Math.min(score/180,8);
+ score+=.13*delta;
+
+ // Gravity and jumping
+ velocity+=.65*delta;
+ pandaY+=velocity*delta;
+
+ if(pandaY>ground-20){
+  pandaY=ground-20;
+  velocity=0;
+ }
+
+ // Spawn obstacles
+ if(frame>Math.max(37,85-score*.035)){
+  frame=0;
+  const type=["spike","rock","crate"][Math.floor(Math.random()*3)];
+  obstacles.push({x:920,type});
+  if(Math.random()<.65){
+   leaves.push({x:1000,y:ground-65-Math.random()*75});
+  }
+ }
+
+ obstacles.forEach(o=>o.x-=speed*delta);
+ leaves.forEach(l=>l.x-=speed*delta);
+
+ // Collect bamboo
+ leaves=leaves.filter(l=>{
+  const hit=Math.abs(l.x-135)<30 && Math.abs(l.y-(pandaY-15))<45;
+  if(hit){
+   bamboo++;
+   save();
+   document.getElementById("pandaMessage").textContent="🍃 BAMBOO COLLECTED!";
+   return false;
+  }
+  return l.x>-50;
+ });
+
+ // Collision detection
+ for(const o of obstacles){
+  const hit=o.x<165&&o.x+(o.type==="spike"?40:38)>105;
+  const low=pandaY>ground-65;
+  if(hit&&low){
+   endGame();
+   return;
+  }
+ }
+
+ obstacles=obstacles.filter(o=>o.x>-60);
+
+ updateStats();
+ drawScene();
+ animation=requestAnimationFrame(loop);
+}
+
+function endGame(){
+ running=false;
+ gameOver=true;
+ cancelAnimationFrame(animation);
+ const finalScore=Math.floor(score);
+ if(finalScore>best)best=finalScore;
+ save();
+ drawScene();
+
+ ctx.fillStyle="rgba(10,5,20,.83)";
+ ctx.fillRect(180,75,540,145);
+ ctx.textAlign="center";
+ ctx.fillStyle="#ffe600";
+ ctx.font="bold 38px Arial";
+ ctx.fillText("GAME OVER!",450,125);
+ ctx.fillStyle="white";
+ ctx.font="bold 23px Arial";
+ ctx.fillText("Score: "+finalScore,450,165);
+ ctx.font="18px Arial";
+ ctx.fillText("Press RESTART to try again!",450,195);
+
+ document.getElementById("pandaMessage").textContent=
+ "💥 Your panda crashed! Try again!";
+}
+
+function drawShop(){
+ const shop=document.getElementById("pandaShop");
+ shop.innerHTML="";
+
+ skins.forEach((skin,i)=>{
+  const owned=unlocked.includes(i);
+  const chosen=selected===i;
+  const div=document.createElement("div");
+  div.className="pandaSkin";
+  div.innerHTML=`
+   <strong>${skin.emoji}</strong>
+   <b>${skin.name}</b><br><br>
+   ${chosen?"<span style='color:#ffe600'>EQUIPPED</span>":
+    owned?"<button class='pandaBtn'>EQUIP</button>":
+    "<button class='pandaBtn'>🍃 "+skin.cost+"</button>"}
+  `;
+  if(!chosen){
+   div.querySelector("button").onclick=()=>{
+    if(owned){
+     selected=i;
+     save();
+     drawShop();
+     drawScene();
+    }else if(bamboo>=skin.cost){
+     bamboo-=skin.cost;
+     unlocked.push(i);
+     selected=i;
+     save();
+     drawShop();
+     drawScene();
+     document.getElementById("pandaMessage").textContent=
+      "🎉 NEW SKIN UNLOCKED!";
+    }else{
+     document.getElementById("pandaMessage").textContent=
+      "Not enough bamboo! Keep playing!";
+    }
+   };
+  }
+  shop.appendChild(div);
+ });
+}
+
+document.getElementById("pandaPlay").onclick=startGame;
+document.getElementById("pandaJump").onclick=jump;
+document.getElementById("pandaCanvas").addEventListener("pointerdown",jump);
+document.getElementById("pandaShopButton").onclick=()=>{
+ drawShop();
+ document.getElementById("pandaShop").scrollIntoView({behavior:"smooth"});
+};
+
+document.addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code)&&
+ document.getElementById("pandaOverlay").style.display==="block"){
+  e.preventDefault();
+  jump();
+ }
+});
+
+updateStats();
+drawShop();
+
+})();
+</script>
+<!-- END PANDA ROLL 2 -->
 </body>
 </html>
